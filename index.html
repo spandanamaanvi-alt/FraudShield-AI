@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FraudShield AI | Transaction Fraud Detection & Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN for interactive visualizations with auto-fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="dark-theme">
+  <!-- Top Ambient Glow -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FraudShield <span class="gradient-text">AI</span></h1>
+          <span class="brand-tag">Transaction Fraud Detection &amp; Risk Analytics</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="dataset-status-pill" id="datasetPill">
+          <span class="status-pulse" id="statusPulse"></span>
+          <span class="pill-label">Active Dataset:</span>
+          <strong id="activeDatasetName">No file uploaded</strong>
+          <span class="pill-count" id="activeRowCount">0 records</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-outline" id="themeToggleBtn" title="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="btn btn-outline hidden" id="clearDatasetBtn" title="Clear Uploaded Dataset">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Clear</span>
+        </button>
+        <button class="btn btn-secondary" id="openUploadBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload CSV</span>
+        </button>
+        <button class="btn btn-primary" id="openSimulatorBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Test Transaction</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-layout">
+    
+    <!-- Intelligence Insight Banner -->
+    <section class="intel-banner model-ready" id="intelBanner">
+      <div class="intel-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="intel-content">
+        <div class="intel-header">
+          <span class="intel-badge" id="intelBadge">MODEL TRAINED &amp; READY</span>
+          <span class="intel-time" id="intelModelMeta">Trained on 20 labeled reference records · Awaiting your CSV upload</span>
+        </div>
+        <p class="intel-text" id="intelSummaryText">
+          The fraud detection model has been trained on the reference training dataset and is ready to score new transactions. <strong>No file is loaded yet.</strong> Upload a CSV file below to run fraud analysis on your data.
+        </p>
+      </div>
+      <div class="intel-quick-stats">
+        <div class="qstat-item">
+          <span class="qstat-num red" id="quickFraudCount">—</span>
+          <span class="qstat-lbl">Flagged Fraud</span>
+        </div>
+        <div class="qstat-divider"></div>
+        <div class="qstat-item">
+          <span class="qstat-num green" id="quickLegitCount">—</span>
+          <span class="qstat-lbl">Legitimate</span>
+        </div>
+        <div class="qstat-divider"></div>
+        <div class="qstat-item">
+          <span class="qstat-num red" id="quickLossValue">—</span>
+          <span class="qstat-lbl">At-Risk Value</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top KPI Cards Grid -->
+    <section class="metrics-grid">
+      <!-- Total Analyzed -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">TOTAL ANALYZED</span>
+          <div class="metric-icon blue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+        </div>
+        <div class="metric-value-wrap">
+          <span class="metric-value" id="kpiTotalCount">0</span>
+          <span class="metric-subtag" id="kpiTotalVolume">Awaiting CSV</span>
+        </div>
+        <div class="metric-footer">
+          <span class="metric-trend neutral" id="kpiTotalFooter">Upload a dataset to begin</span>
+        </div>
+      </div>
+
+      <!-- Fraud Detected -->
+      <div class="metric-card alert-card">
+        <div class="metric-header">
+          <span class="metric-title">FRAUD DETECTED</span>
+          <div class="metric-icon red">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+        </div>
+        <div class="metric-value-wrap">
+          <span class="metric-value text-red" id="kpiFraudCount">0</span>
+          <span class="metric-subtag text-red" id="kpiFraudPercent">—</span>
+        </div>
+        <div class="metric-footer">
+          <span class="metric-trend neutral" id="kpiFraudFooter">No active alerts</span>
+        </div>
+      </div>
+
+      <!-- Fraud Volume at Risk -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">AT-RISK VOLUME</span>
+          <div class="metric-icon orange">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+        </div>
+        <div class="metric-value-wrap">
+          <span class="metric-value text-orange" id="kpiFraudVolume">₹0</span>
+          <span class="metric-subtag" id="kpiVolumePercent">—</span>
+        </div>
+        <div class="metric-footer">
+          <span class="metric-trend neutral" id="kpiVolumeFooter">Flagged transaction value</span>
+        </div>
+      </div>
+
+      <!-- Legitimate Transactions -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">LEGITIMATE</span>
+          <div class="metric-icon green">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+        </div>
+        <div class="metric-value-wrap">
+          <span class="metric-value text-green" id="kpiLegitCount">0</span>
+          <span class="metric-subtag" id="kpiLegitVolume">—</span>
+        </div>
+        <div class="metric-footer">
+          <span class="metric-trend neutral" id="kpiLegitFooter">Verified safe operations</span>
+        </div>
+      </div>
+
+      <!-- Average Risk Score -->
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">AVG RISK SCORE</span>
+          <div class="metric-icon purple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+          </div>
+        </div>
+        <div class="metric-value-wrap">
+          <span class="metric-value" id="kpiAvgRisk">—<span class="denom">/100</span></span>
+          <span class="metric-subtag" id="kpiRiskBadge">Model Ready</span>
+        </div>
+        <div class="metric-footer">
+          <span class="metric-trend neutral">Trained &amp; calibrated</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation View Tabs -->
+    <nav class="view-tabs">
+      <button class="tab-btn active" data-tab="overviewTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview &amp; Visual Analytics
+      </button>
+      <button class="tab-btn" data-tab="ledgerTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Transaction Ledger (<span id="ledgerTabCount">0</span>)
+      </button>
+      <button class="tab-btn" data-tab="simulatorTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Real-time Risk Simulator
+      </button>
+      <button class="tab-btn" data-tab="insightsTab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Model Training &amp; Insights
+      </button>
+    </nav>
+
+    <!-- ================== TAB 1: OVERVIEW & ANALYTICS ================== -->
+    <div class="tab-pane active" id="overviewTab">
+
+      <!-- Inline Awaiting-Upload Card (shown when no user file is uploaded) -->
+      <section class="card inline-upload-card" id="inlineUploadCard">
+        <div class="inline-upload-grid">
+          <div class="inline-upload-info">
+            <span class="badge-pill badge-blue">STEP 1 · UPLOAD TRANSACTION FILE</span>
+            <h3>Model Trained — Ready to Analyze Your Transactions</h3>
+            <p>
+              The detection engine has learned fraud patterns, risk weights, and amount thresholds from the reference training dataset without exposing those records in your workspace. Upload your own CSV file to detect fraudulent activity.
+            </p>
+            <div class="trained-chips" id="trainedModelChips">
+              <!-- Populated dynamically from trained model -->
+            </div>
+          </div>
+          <div class="file-dropzone inline-dropzone" id="inlineDropzone">
+            <div class="dropzone-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="dropzone-title">Drag &amp; drop your CSV file here</div>
+            <div class="dropzone-subtitle">or <button type="button" class="link-btn" id="inlineBrowseBtn">browse files</button> from your device</div>
+            <span class="dropzone-hint">Supports any CSV with Amount, Type, Hour, Location_Risk, Device_Trusted</span>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Charts Row 1: Distribution & Risk Levels -->
+      <div class="charts-row">
+        <!-- Chart 1: Fraud Classification -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3>Fraud vs. Legitimate Distribution</h3>
+              <p class="chart-subtitle">Transaction status distribution</p>
+            </div>
+            <div class="chart-toggle-group">
+              <button class="chart-toggle-btn active" data-chart="breakdown" data-mode="count">By Count</button>
+              <button class="chart-toggle-btn" data-chart="breakdown" data-mode="volume">By Amount</button>
+            </div>
+          </div>
+          <div class="chart-body doughnut-container">
+            <div class="chart-canvas-wrapper" style="position: relative; height: 240px;">
+              <canvas id="breakdownChart"></canvas>
+              <div class="donut-center-info" id="donutCenterInfo">
+                <span class="donut-total" id="donutTotalVal">0</span>
+                <span class="donut-label" id="donutTotalLbl">Transactions</span>
+              </div>
+              <div class="chart-empty-overlay" id="breakdownEmptyOverlay">Upload a CSV to view distribution</div>
+            </div>
+            <div class="custom-legend" id="breakdownLegend"></div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Risk Level Distribution -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3>Risk Score Distribution</h3>
+              <p class="chart-subtitle">Categorized by Low (&lt;40), Medium (40-74), High (&ge;75)</p>
+            </div>
+            <span class="badge-pill badge-purple">Risk Severity</span>
+          </div>
+          <div class="chart-body">
+            <div class="chart-canvas-wrapper" style="position: relative; height: 240px;">
+              <canvas id="riskDistChart"></canvas>
+              <div class="chart-empty-overlay" id="riskEmptyOverlay">Upload a CSV to view risk levels</div>
+            </div>
+            <div class="custom-legend" id="riskLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Channel Breakdown & Time Patterns -->
+      <div class="charts-row">
+        <!-- Chart 3: Channel Risk Breakdown -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3>Fraud Rate by Payment Channel</h3>
+              <p class="chart-subtitle">Comparison across payment channels in your file</p>
+            </div>
+            <span class="badge-pill badge-blue">Channel Analysis</span>
+          </div>
+          <div class="chart-body">
+            <div class="chart-canvas-wrapper" style="position: relative; height: 250px;">
+              <canvas id="channelChart"></canvas>
+              <div class="chart-empty-overlay" id="channelEmptyOverlay">Upload a CSV to view channel breakdown</div>
+            </div>
+            <div class="channel-summary-pills" id="channelSummaryPills">
+              <div class="pill-stat">Upload a CSV to inspect channel metrics</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 4: Hourly Risk Pattern -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3>Time-of-Day Risk Pattern (Hour 00 - 23)</h3>
+              <p class="chart-subtitle">Hourly distribution highlighting off-hours spikes</p>
+            </div>
+            <span class="badge-pill badge-red">Temporal Anomaly</span>
+          </div>
+          <div class="chart-body">
+            <div class="chart-canvas-wrapper" style="position: relative; height: 250px;">
+              <canvas id="hourlyChart"></canvas>
+              <div class="chart-empty-overlay" id="hourlyEmptyOverlay">Upload a CSV to view hourly patterns</div>
+            </div>
+            <div class="time-insight-note" id="timeInsightNote">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+              <span>Upload a CSV dataset to analyze hourly fraud distribution.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Summary Table Preview -->
+      <div class="card ledger-preview-card">
+        <div class="card-header-flex">
+          <div>
+            <h3>High-Risk Flagged Transactions</h3>
+            <p class="subtitle">Immediate action required on these priority flagged items</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="viewAllLedgerBtn">
+            View All in Ledger &rarr;
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TRANSACTION ID</th>
+                <th>AMOUNT</th>
+                <th>CHANNEL</th>
+                <th>TIME</th>
+                <th>LOCATION</th>
+                <th>DEVICE</th>
+                <th>RISK SCORE</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="highRiskPreviewBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== TAB 2: TRANSACTION LEDGER ================== -->
+    <div class="tab-pane" id="ledgerTab">
+      <div class="card ledger-full-card">
+        
+        <!-- Table Controls & Filters -->
+        <div class="table-controls-bar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="tableSearchInput" placeholder="Search by ID, amount, channel, location...">
+            <button class="clear-search-btn hidden" id="clearSearchBtn">&times;</button>
+          </div>
+
+          <div class="filter-group">
+            <!-- Filter by Status -->
+            <select id="filterStatus" class="select-control">
+              <option value="all">All Statuses</option>
+              <option value="Fraudulent">Fraud Only</option>
+              <option value="Legitimate">Legitimate Only</option>
+              <option value="Suspicious">Suspicious Only</option>
+            </select>
+
+            <!-- Filter by Channel -->
+            <select id="filterChannel" class="select-control">
+              <option value="all">All Channels</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="Wire">Wire</option>
+            </select>
+
+            <!-- Filter by Location Risk -->
+            <select id="filterLocation" class="select-control">
+              <option value="all">All Locations</option>
+              <option value="High">High Risk</option>
+              <option value="Medium">Medium Risk</option>
+              <option value="Low">Low Risk</option>
+            </select>
+
+            <!-- Filter by Device -->
+            <select id="filterDevice" class="select-control">
+              <option value="all">All Devices</option>
+              <option value="Yes">Trusted (Yes)</option>
+              <option value="No">Untrusted (No)</option>
+            </select>
+
+            <!-- Sort By -->
+            <select id="tableSortBy" class="select-control">
+              <option value="score_desc">Risk Score (High &rarr; Low)</option>
+              <option value="score_asc">Risk Score (Low &rarr; High)</option>
+              <option value="amount_desc">Amount (High &rarr; Low)</option>
+              <option value="amount_asc">Amount (Low &rarr; High)</option>
+              <option value="hour_asc">Time / Hour (00 &rarr; 23)</option>
+              <option value="id_asc">ID (A &rarr; Z)</option>
+            </select>
+          </div>
+
+          <div class="export-actions">
+            <button class="btn btn-secondary btn-sm" id="exportCsvBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Count Pill -->
+        <div class="active-filter-status" id="activeFilterInfo">
+          Showing <span id="filteredCount">20</span> of <span id="totalLedgerCount">20</span> transactions
+        </div>
+
+        <!-- Ledger Table -->
+        <div class="table-responsive">
+          <table class="data-table" id="mainLedgerTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="id">TRANSACTION ID</th>
+                <th class="sortable" data-sort="amount">AMOUNT</th>
+                <th class="sortable" data-sort="channel">CHANNEL</th>
+                <th class="sortable" data-sort="hour">TIME / HOUR</th>
+                <th class="sortable" data-sort="location">LOCATION RISK</th>
+                <th class="sortable" data-sort="device">DEVICE TRUST</th>
+                <th class="sortable" data-sort="score">RISK SCORE</th>
+                <th class="sortable" data-sort="status">STATUS</th>
+                <th>INSPECT</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="pagination-footer">
+          <div class="pagination-rows-selector">
+            <span>Rows per page:</span>
+            <select id="pageSizeSelect" class="select-control-sm">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
+          <div class="pagination-controls">
+            <button class="page-btn" id="prevPageBtn" disabled>&larr; Previous</button>
+            <span class="page-info" id="pageNumberInfo">Page 1 of 1</span>
+            <button class="page-btn" id="nextPageBtn" disabled>Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================== TAB 3: REAL-TIME SIMULATOR ================== -->
+    <div class="tab-pane" id="simulatorTab">
+      <div class="simulator-layout">
+        
+        <!-- Simulator Input Form -->
+        <div class="card simulator-form-card">
+          <div class="card-header">
+            <h3>Test / Simulate a Transaction</h3>
+            <p class="subtitle">Enter transaction parameters to test against the detection model</p>
+          </div>
+
+          <form id="simulatorForm" class="sim-form" onsubmit="return false;">
+            <!-- Amount -->
+            <div class="form-group">
+              <label for="simAmount">
+                <span>Transaction Amount (₹)</span>
+                <span class="label-hint">Median: ₹1,150 · 90th pct: ₹88,500</span>
+              </label>
+              <div class="input-with-prefix">
+                <span class="input-prefix">₹</span>
+                <input type="number" id="simAmount" min="1" max="10000000" step="1" value="75000" required>
+              </div>
+            </div>
+
+            <!-- Channel / Type -->
+            <div class="form-group">
+              <label for="simChannel">Transaction Channel / Method</label>
+              <select id="simChannel" class="select-control form-select">
+                <option value="UPI">UPI (Unified Payments Interface)</option>
+                <option value="Card">Debit / Credit Card</option>
+                <option value="Wire" selected>Wire Transfer (NEFT / RTGS / SWIFT)</option>
+              </select>
+            </div>
+
+            <!-- Hour of Day -->
+            <div class="form-group">
+              <label for="simHour">
+                <span>Transaction Hour (00 to 23)</span>
+                <span class="label-hint" id="simHourDisplay">02:00 AM (Late Night)</span>
+              </label>
+              <div class="slider-wrap">
+                <input type="range" id="simHour" min="0" max="23" value="2" class="range-slider">
+                <div class="slider-marks">
+                  <span>00:00 (Midnight)</span>
+                  <span>06:00</span>
+                  <span>12:00 (Noon)</span>
+                  <span>18:00</span>
+                  <span>23:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Location Risk -->
+            <div class="form-group">
+              <label>Location Risk Assessment</label>
+              <div class="radio-cards-grid">
+                <label class="radio-card">
+                  <input type="radio" name="simLocation" value="Low">
+                  <div class="radio-card-content">
+                    <span class="risk-indicator green"></span>
+                    <strong>Low</strong>
+                    <small>Known home/work IP</small>
+                  </div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="simLocation" value="Medium">
+                  <div class="radio-card-content">
+                    <span class="risk-indicator orange"></span>
+                    <strong>Medium</strong>
+                    <small>Domestic new city</small>
+                  </div>
+                </label>
+                <label class="radio-card selected">
+                  <input type="radio" name="simLocation" value="High" checked>
+                  <div class="radio-card-content">
+                    <span class="risk-indicator red"></span>
+                    <strong>High</strong>
+                    <small>Foreign / VPN / Proxy</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Device Trusted -->
+            <div class="form-group">
+              <label>Device Trust Status</label>
+              <div class="radio-cards-grid two-cols">
+                <label class="radio-card">
+                  <input type="radio" name="simDevice" value="Yes">
+                  <div class="radio-card-content">
+                    <span class="risk-indicator green"></span>
+                    <strong>Trusted (Yes)</strong>
+                    <small>Known registered device fingerprint</small>
+                  </div>
+                </label>
+                <label class="radio-card selected">
+                  <input type="radio" name="simDevice" value="No" checked>
+                  <div class="radio-card-content">
+                    <span class="risk-indicator red"></span>
+                    <strong>Untrusted (No)</strong>
+                    <small>Unrecognized device / browser</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary btn-block" id="runSimulationBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Calculate Risk &amp; Predict
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Simulator Result Panel -->
+        <div class="card simulator-result-card" id="simResultCard">
+          <div class="card-header">
+            <h3>Real-Time Prediction Output</h3>
+            <span class="badge-pill badge-blue" id="simModelName">Engine v2.1</span>
+          </div>
+
+          <div class="sim-result-body">
+            <!-- Gauge / Score Display -->
+            <div class="sim-gauge-wrap">
+              <div class="gauge-ring-outer">
+                <div class="gauge-circle" id="simGaugeCircle">
+                  <span class="gauge-val" id="simScoreVal">94</span>
+                  <span class="gauge-scale">/100</span>
+                </div>
+              </div>
+              <div class="sim-verdict-wrap">
+                <span class="sim-verdict-badge high-fraud" id="simVerdictBadge">CRITICAL FRAUD</span>
+                <p class="sim-verdict-desc" id="simVerdictDesc">This transaction triggered multiple high-severity fraud indicators and should be frozen.</p>
+              </div>
+            </div>
+
+            <!-- Risk Factor Indicators -->
+            <div class="sim-factors-section">
+              <h4>Key Risk Factor Contributions</h4>
+              <div class="sim-factors-list" id="simFactorsList">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Recommended Action -->
+            <div class="sim-action-box" id="simActionBox">
+              <div class="action-icon red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </div>
+              <div>
+                <strong id="simActionTitle">Recommended Protocol: Freeze &amp; Alert</strong>
+                <p id="simActionDesc">Decline transaction immediately and send step-up verification challenge to the cardholder's registered phone.</p>
+              </div>
+            </div>
+
+            <!-- Add to Table Button -->
+            <div class="sim-footer-action">
+              <button class="btn btn-outline btn-block" id="simAddToDatasetBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add this Simulation to Active Ledger
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================== TAB 4: BEHAVIORAL INSIGHTS ================== -->
+    <div class="tab-pane" id="insightsTab">
+      <div class="insights-container">
+        
+        <!-- Summary Matrix Card -->
+        <div class="card insights-matrix-card">
+          <div class="card-header">
+            <div>
+              <h3>Trained Model — Learned Risk Rules &amp; Feature Weights</h3>
+              <p class="subtitle">Learned from the baseline reference training corpus (used only to train the model, not displayed as your data)</p>
+            </div>
+          </div>
+
+          <div class="insights-grid" id="trainedModelRulesGrid">
+            <!-- Dynamically populated from trained model -->
+          </div>
+        </div>
+
+        <!-- Channel Breakdown Detailed Table -->
+        <div class="card channel-detail-card">
+          <div class="card-header">
+            <h3>Uploaded Dataset — Channel Performance Table</h3>
+            <p class="subtitle">Populated from the CSV file you upload</p>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>CHANNEL</th>
+                  <th>TX COUNT</th>
+                  <th>TOTAL VOLUME</th>
+                  <th>FRAUD COUNT</th>
+                  <th>FRAUD VOLUME</th>
+                  <th>FRAUD RATE (%)</th>
+                  <th>AVG TRANSACTION</th>
+                  <th>PRIMARY RISK PROFILE</th>
+                </tr>
+              </thead>
+              <tbody id="channelMetricsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================== MODAL: TRANSACTION DETAIL / INSPECTION ================== -->
+  <div class="modal-backdrop hidden" id="detailModal">
+    <div class="modal-window">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span class="modal-eyebrow">TRANSACTION INSPECTION &amp; XAI</span>
+          <h2 id="modalTxId">TX003</h2>
+        </div>
+        <button class="modal-close-btn" id="modalCloseBtn">&times;</button>
+      </div>
+
+      <div class="modal-body" id="modalBody">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="modalDismissBtn">Close</button>
+        <button class="btn btn-primary" id="modalActionBtn">Take Security Action</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================== MODAL: CSV UPLOAD / DATASET MANAGER ================== -->
+  <div class="modal-backdrop hidden" id="uploadModal">
+    <div class="modal-window upload-modal-window">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <span class="modal-eyebrow">DATASET INGESTION</span>
+          <h2>Upload Transaction Dataset</h2>
+        </div>
+        <button class="modal-close-btn" id="uploadModalCloseBtn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-desc">
+          Upload any CSV transaction dataset to score it using the pre-trained fraud detection model. The system automatically maps column names, predicts fraud probability, and generates analytics.
+        </p>
+
+        <!-- Dropzone -->
+        <div class="file-dropzone" id="fileDropzone">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+          <div class="dropzone-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop your CSV file here</div>
+          <div class="dropzone-subtitle">or <button type="button" class="link-btn" id="browseFileBtn">browse files</button> from your device</div>
+          <span class="dropzone-hint">Supports standard CSV with headers (Max 20MB / 200k rows)</span>
+        </div>
+
+        <div class="upload-sample-prompt">
+          <span>Want to try a quick demo file?</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="reloadSampleBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Load Demo CSV for Testing
+          </button>
+        </div>
+
+        <!-- Upload message -->
+        <div class="upload-status-msg hidden" id="uploadStatusMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification hidden" id="toastNotification">
+    <span class="toast-icon">✓</span>
+    <span class="toast-text" id="toastText">Action completed successfully</span>
+  </div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
