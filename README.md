@@ -43,7 +43,7 @@ fraud_detection_app2/
 ├── index.html   # Main application layout, tabs, chart canvases, and modals
 ├── style.css    # Dark/light themes, glassmorphic cards, responsive layout
 ├── app.js       # Model training, CSV parser, scoring engine, charts, and UI logic
-└── READ.md      # Project documentation
+└── README.md    # Project documentation
 ```
 
 ---
